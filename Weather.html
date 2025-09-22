@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Weather App</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(to right, #4facfe, #00f2fe);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      width: 300px;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    form {
+      margin-bottom: 20px;
+    }
+
+    input[type="text"] {
+      padding: 10px;
+      width: 70%;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    button {
+      padding: 10px 15px;
+      margin-left: 5px;
+      background-color: #4facfe;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #00c6ff;
+    }
+
+    .weather-card {
+      margin-top: 20px;
+    }
+
+    .weather-card img {
+      width: 64px;
+      height: 64px;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Weather App</h1>
+    <form id="weatherForm">
+      <input type="text" id="cityInput" placeholder="Enter city" required />
+      <button type="submit">Get Weather</button>
+    </form>
+    
+    <div id="weatherInfo" class="weather-card hidden">
+      <h2 id="location"></h2>
+      <img id="icon" src="" alt="Weather Icon" />
+      <p id="temperature"></p>
+      <p id="condition"></p>
+      <p id="aqi"></p>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('weatherForm');
+    const cityInput = document.getElementById('cityInput');
+    const weatherInfo = document.getElementById('weatherInfo');
+
+    const locationElem = document.getElementById('location');
+    const temperatureElem = document.getElementById('temperature');
+    const conditionElem = document.getElementById('condition');
+    const iconElem = document.getElementById('icon');
+    const aqiElem = document.getElementById('aqi');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const city = cityInput.value.trim();
+      if (!city) return;
+
+      const apiKey = '73e5ba6a9af141a58a7150821252209';
+      const url = `http://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${encodeURIComponent(city)}&aqi=yes`;
+
+      try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('City not found');
+
+        const data = await response.json();
+
+        const { location, current } = data;
+
+        locationElem.textContent = `${location.name}, ${location.country}`;
+        temperatureElem.textContent = `Temperature: ${current.temp_c}°C`;
+        conditionElem.textContent = `Condition: ${current.condition.text}`;
+        iconElem.src = current.condition.icon;
+        aqiElem.textContent = `Air Quality Index: ${current.air_quality['us-epa-index']}`;
+
+        weatherInfo.classList.remove('hidden');
+      } catch (error) {
+        alert('Error fetching weather data. Please try again.');
+        weatherInfo.classList.add('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
